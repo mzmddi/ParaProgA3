@@ -1,0 +1,179 @@
+{
+  "tests": 28,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "SequentialFloyd",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "EmptyAndSingleNode",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 26
+        },
+        {
+          "name": "IndirectPathBeatsDirectEdge",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 35
+        },
+        {
+          "name": "LongChain",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 48
+        },
+        {
+          "name": "ChainInReverseOrder",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 58
+        },
+        {
+          "name": "UnreachableStaysInfAndNothingOverflows",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 68
+        },
+        {
+          "name": "NoEdgesAtAll",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 84
+        },
+        {
+          "name": "CompleteGraph",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "name": "Sizes\/RandomGraph",
+      "tests": 21,
+      "testsuite": [
+        {
+          "name": "MatchesReference\/0",
+          "value_param": "(2, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/1",
+          "value_param": "(2, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/2",
+          "value_param": "(2, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/3",
+          "value_param": "(3, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/4",
+          "value_param": "(3, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/5",
+          "value_param": "(3, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/6",
+          "value_param": "(7, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/7",
+          "value_param": "(7, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/8",
+          "value_param": "(7, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/9",
+          "value_param": "(31, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/10",
+          "value_param": "(31, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/11",
+          "value_param": "(31, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/12",
+          "value_param": "(64, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/13",
+          "value_param": "(64, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/14",
+          "value_param": "(64, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/15",
+          "value_param": "(100, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/16",
+          "value_param": "(100, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/17",
+          "value_param": "(100, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/18",
+          "value_param": "(257, 0.02)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/19",
+          "value_param": "(257, 0.1)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        },
+        {
+          "name": "MatchesReference\/20",
+          "value_param": "(257, 0.5)",
+          "file": "\/Users\/victor\/CLionProjects\/floyd_template\/tests\/test_sequential.cpp",
+          "line": 101
+        }
+      ]
+    }
+  ]
+}
