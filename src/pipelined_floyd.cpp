@@ -1,6 +1,7 @@
 #include "floyd.hpp"
 // #include <iostream>
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 // Requirement 2: parallel Floyd with the updated costs pipelined through
