@@ -15,15 +15,20 @@
 //     knows the inner loop reads and writes different arrays (vectorizes).
 //   * No overflow: rows with d[i][k] = INF are skipped, and INF + INF still
 //     fits in an int (include/floyd.hpp). Costs are >= 0 in this assignment.
-void sequential_floyd(std::vector<int>& d, int n) {
+void sequential_floyd(std::vector<int> &d, int n)
+{
     std::vector<int> rowk(static_cast<std::size_t>(n));
-    for (int k = 0; k < n; ++k) {
+    for (int k = 0; k < n; ++k)
+    {
         std::copy_n(d.begin() + static_cast<std::ptrdiff_t>(k) * n, n, rowk.begin());
-        for (int i = 0; i < n; ++i) {
-            int* di = d.data() + static_cast<std::size_t>(i) * n;
+        for (int i = 0; i < n; ++i)
+        {
+            int *di = d.data() + static_cast<std::size_t>(i) * n;
             const int dik = di[k];
-            if (dik >= INF) continue;           // no path i -> k: nothing to improve
-            for (int j = 0; j < n; ++j) di[j] = std::min(di[j], dik + rowk[j]);
+            if (dik >= INF)
+                continue; // no path i -> k: nothing to improve
+            for (int j = 0; j < n; ++j)
+                di[j] = std::min(di[j], dik + rowk[j]);
         }
     }
 }

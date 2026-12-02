@@ -9,7 +9,8 @@
 
 #include <mpi.h>
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv)
+{
     MPI_Init(&argc, &argv);
     const Options o = parse_options(argc, argv);
     int rank, p;
@@ -18,7 +19,8 @@ int main(int argc, char** argv) {
     const int nodes = count_distinct_hosts(MPI_COMM_WORLD, o.show_mapping);
 
     std::vector<int> costs, d;
-    if (rank == 0) {
+    if (rank == 0)
+    {
         costs = random_graph(o.n, o.density, o.seed);
         d = costs;
     }
@@ -29,9 +31,11 @@ int main(int argc, char** argv) {
     const double seconds = MPI_Wtime() - t0;
 
     int exit_code = 0;
-    if (rank == 0) {
+    if (rank == 0)
+    {
         const bool ok = check_shortest_paths(costs, d, o.n);
-        if (o.header) print_csv_header();
+        if (o.header)
+            print_csv_header();
         print_csv_row("pipelined", p, nodes, o.n, seconds, ok);
         exit_code = ok ? 0 : 1;
     }
