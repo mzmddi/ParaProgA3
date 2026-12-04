@@ -294,6 +294,15 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
             col_xchg(k + 1, colk_n, nreqs);
         }
 
+        // non-owners receive/forward k+1 now (owners already sent it above)
+        if (has_next)
+        {
+            if (bi != kr1)
+                row_xchg(k + 1, rowk_n, nreqs);
+            if (bj != kc1)
+                col_xchg(k + 1, colk_n, nreqs);
+        }
+
         // int flag;
         for (int i = 0; i < bh; ++i)
         {
@@ -308,15 +317,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
             int *li = loc.data() + static_cast<std::size_t>(i) * bw;
             for (int j = 0; j < bw; ++j)
                 li[j] = std::min(li[j], dik + rowk[j]);
-        }
-
-        // non-owners receive/forward k+1 now (owners already sent it above)
-        if (has_next)
-        {
-            if (bi != kr1)
-                row_xchg(k + 1, rowk_n, nreqs);
-            if (bj != kc1)
-                col_xchg(k + 1, colk_n, nreqs);
         }
 
         MPI_Waitall(4, reqs, MPI_STATUSES_IGNORE);
