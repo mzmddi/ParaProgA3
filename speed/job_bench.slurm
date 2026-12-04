@@ -43,7 +43,7 @@ $MPIRUN -np "${PS_RUN##* }" ./bin/broadcast --n 16 --show-mapping >/dev/null
 for rep in $(seq 1 "$REPS"); do
     seed=$((100 + rep))
     for N in $NS; do
-        ./bin/sequential --n "$N" --seed "$seed" >> "$CSV"
+        # ./bin/sequential --n "$N" --seed "$seed" >> "$CSV"
         for P in $PS_RUN; do
             for prog in $VERSIONS; do
                 $MPIRUN -np "$P" "./bin/$prog" --n "$N" --seed "$seed" >> "$CSV"
