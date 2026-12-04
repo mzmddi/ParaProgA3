@@ -1,6 +1,6 @@
 #include "floyd.hpp"
 #include "common.hpp"
-#include <iostream>
+// #include <iostream>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -210,129 +210,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // i can just use this code for all mpi copies, and if there is no neighbor in that direction, then it'll just not send it or not recv it
     // also, this isnt relative to the world, it's the block coordinate system, so right is not the right element, it's the right block
 
-    // auto row_xchg = [&](int k, std::vector<int> &buf, MPI_Request *rq)
-    // {
-    //     const int kr = get_owner(rs, k);
-    //     if (bi == kr)
-    //     {
-    //         std::copy_n(loc.begin() + static_cast<std::size_t>(k - rs[bi]) * bw, bw, buf.begin());
-    //         MPI_Isend(buf.data(), bw, MPI_INT, up, tag, colc, &rq[0]);
-    //         MPI_Isend(buf.data(), bw, MPI_INT, down, tag, colc, &rq[1]);
-    //     }
-    //     else if (bi < kr)
-    //     {
-    //         MPI_Recv(buf.data(), bw, MPI_INT, down, tag, colc, MPI_STATUS_IGNORE);
-    //         MPI_Isend(buf.data(), bw, MPI_INT, up, tag, colc, &rq[0]);
-    //     }
-    //     else
-    //     {
-    //         MPI_Recv(buf.data(), bw, MPI_INT, up, tag, colc, MPI_STATUS_IGNORE);
-    //         MPI_Isend(buf.data(), bw, MPI_INT, down, tag, colc, &rq[1]);
-    //     }
-    // };
-
-    // auto col_xchg = [&](int k, std::vector<int> &buf, MPI_Request *rq)
-    // {
-    //     const int kc = get_owner(cs, k);
-    //     if (bj == kc)
-    //     {
-    //         for (int i = 0; i < bh; ++i)
-    //             buf[i] = loc[static_cast<std::size_t>(i) * bw + (k - cs[bj])];
-    //         MPI_Isend(buf.data(), bh, MPI_INT, left, tag, rowc, &rq[2]);
-    //         MPI_Isend(buf.data(), bh, MPI_INT, right, tag, rowc, &rq[3]);
-    //     }
-    //     else if (bj < kc)
-    //     {
-    //         MPI_Recv(buf.data(), bh, MPI_INT, right, tag, rowc, MPI_STATUS_IGNORE);
-    //         MPI_Isend(buf.data(), bh, MPI_INT, left, tag, rowc, &rq[2]);
-    //     }
-    //     else
-    //     {
-    //         MPI_Recv(buf.data(), bh, MPI_INT, left, tag, rowc, MPI_STATUS_IGNORE);
-    //         MPI_Isend(buf.data(), bh, MPI_INT, right, tag, rowc, &rq[3]);
-    //     }
-    // };
-
-    // MPI_Request reqs[4] = {MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL};
-    // MPI_Request nreqs[4] = {MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL};
-
-    // row_xchg(0, rowk, reqs);
-    // col_xchg(0, colk, reqs);
-    // for k == 0 at the start before the loop
-
-    // for (int k = 0; k < n; ++k)
-    // {
-    //     const bool has_next = (k + 1 < n);
-    //     const int kr1 = has_next ? get_owner(rs, k + 1) : -1;
-    //     const int kc1 = has_next ? get_owner(cs, k + 1) : -1;
-
-    //     // LOOKAHEAD: owners of row/col k+1 update just that row/col first, then send it right away
-    //     if (has_next && bi == kr1)
-    //     {
-    //         const int li_idx = k + 1 - rs[bi];
-    //         const int dik = colk[li_idx];
-    //         if (dik < INF)
-    //         {
-    //             int *li = loc.data() + static_cast<std::size_t>(li_idx) * bw;
-    //             for (int j = 0; j < bw; ++j)
-    //                 li[j] = std::min(li[j], dik + rowk[j]);
-    //         }
-    //         row_xchg(k + 1, rowk_n, nreqs);
-    //     }
-    //     if (has_next && bj == kc1)
-    //     {
-    //         const int lj = k + 1 - cs[bj];
-    //         const int rkj = rowk[lj];
-    //         for (int i = 0; i < bh; ++i)
-    //         {
-    //             if (colk[i] < INF)
-    //             {
-    //                 int &x = loc[static_cast<std::size_t>(i) * bw + lj];
-    //                 x = std::min(x, colk[i] + rkj);
-    //             }
-    //         }
-    //         col_xchg(k + 1, colk_n, nreqs);
-    //     }
-
-    //     // non-owners receive/forward k+1 now (owners already sent it above)
-    //     if (has_next)
-    //     {
-    //         if (bi != kr1)
-    //             row_xchg(k + 1, rowk_n, nreqs);
-    //         if (bj != kc1)
-    //             col_xchg(k + 1, colk_n, nreqs);
-    //     }
-
-    //     int flag;
-    //     for (int i = 0; i < bh; ++i)
-    //     {
-    //         if (i % 32 == 0)
-    //         {
-    //             MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
-    //             MPI_Testall(4, nreqs, &flag, MPI_STATUSES_IGNORE);
-    //         }
-    //         const int dik = colk[i];
-    //         if (dik >= INF)
-    //             continue;
-    //         int *li = loc.data() + static_cast<std::size_t>(i) * bw;
-    //         for (int j = 0; j < bw; ++j)
-    //             li[j] = std::min(li[j], dik + rowk[j]);
-    //     }
-
-    //     MPI_Waitall(4, reqs, MPI_STATUSES_IGNORE);
-
-    //     if (has_next)
-    //     {
-    //         rowk.swap(rowk_n);
-    //         colk.swap(colk_n);
-    //         for (int q = 0; q < 4; ++q)
-    //         {
-    //             reqs[q] = nreqs[q];
-    //             nreqs[q] = MPI_REQUEST_NULL;
-    //         }
-    //     }
-    // }
-
     for (int k = 0; k < n; ++k)
     {
         const int kr = get_owner(rs, k);
@@ -350,8 +227,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 
         if (bi == kr)
         {
-            // if the ranks row coordinate matches the kth row, the process has a piece that needs to travel through the rows up and down in the col comm
-
             std::copy_n(loc.begin() + static_cast<std::size_t>(k - rs[bi]) * bw, bw, rowk.begin());
             MPI_Isend(rowk.data(), bw, MPI_INT, up, tag, colc, &reqs[0]);
             MPI_Isend(rowk.data(), bw, MPI_INT, down, tag, colc, &reqs[1]);

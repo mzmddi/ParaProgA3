@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-#include <iostream>
+// #include <iostream>
 
 // Requirement 1: parallel Floyd with one-to-all broadcasts
 // (Section 10.4.2, 2-D block mapping, Algorithm 10.4, Figures 10.7 and 10.8).
