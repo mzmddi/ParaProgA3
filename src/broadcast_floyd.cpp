@@ -1,9 +1,10 @@
 #include "floyd.hpp"
+#include "common.hpp"
 #include <mpi.h>
 #include <algorithm>
 #include <cmath>
 #include <vector>
-// #include <iostream>
+#include <iostream>
 
 // Requirement 1: parallel Floyd with one-to-all broadcasts
 // (Section 10.4.2, 2-D block mapping, Algorithm 10.4, Figures 10.7 and 10.8).
@@ -24,43 +25,6 @@
 //   * Collection: how does rank 0 put the blocks back in the right place?
 // The stub leaves d unchanged, so bin/broadcast reports ok=0.
 
-struct gridshape_1
-{
-    int r, c;
-};
-// because i designed two ways to create a grid, i need a simple struct to hold the shape outside of the way the shape is made
-// so for example if i do a perfect square portion, r = c
-// but if i choose to keep all processes, maybe r != c (example with prime number processes like 7 it'll be just column blocks)
-
-gridshape_1 use_all_processes_1(int p)
-{
-    int r = 1;
-
-    for (int i = static_cast<int>(std::sqrt(static_cast<double>(p))); i >= 1; --i)
-    {
-        if (p % i == 0)
-        {
-            r = i;
-            break;
-        }
-    }
-    return {r, p / r};
-}
-
-gridshape_1 make_square_1(int p)
-{
-    int q = static_cast<int>(std::sqrt(static_cast<double>(p)));
-    while ((q + 1) * (q + 1) <= p)
-    {
-        ++q;
-    }
-    while (q * q > p)
-    {
-        --q;
-    }
-    return {q, q};
-};
-
 // std::vector<int>
 std::vector<int> split_points_1(int n, int parts)
 {
@@ -77,14 +41,6 @@ std::vector<int> split_points_1(int n, int parts)
     return s;
 };
 
-int owner_1(const std::vector<int> &s, int k)
-{
-    int b = 0;
-    while (k >= s[b + 1])
-        ++b;
-    return b;
-}
-
 void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 {
     int wrank, wp;
@@ -93,8 +49,7 @@ void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // getting the world process rank and world size
     // the number of processors to use might change later, so we need to get the world view first
 
-    gridshape_1 m = use_all_processes_1(wp);
-    // gridshape m = make_square_1(wp);
+    gridshape m = get_gridshape(wp);
 
     // if (wrank == 0)
     // {
@@ -247,10 +202,8 @@ void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
         // this is the main loop for going through k nodes like in the sequential
         // everything that i did before this point is just setting up the world and stuff like that
 
-        const int kr = owner_1(rs, k);
-        const int kc = owner_1(cs, k);
-        // uses the helper function i made earlier to get the coordinates of the block containing the row column k
-        // this basically helps the processes divided into blocks to know if the k row column is inside their block or not
+        const int kr = get_owner(rs, k);
+        const int kc = get_owner(cs, k);
 
         if (bi == kr)
         {

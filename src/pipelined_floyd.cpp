@@ -1,5 +1,6 @@
 #include "floyd.hpp"
-// #include <iostream>
+#include "common.hpp"
+#include <iostream>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -22,42 +23,6 @@
 //   * How does a receiver know that a message belongs to iteration k and not
 //     k + 1? (Tags, or MPI's non-overtaking rule.)
 // The stub leaves d unchanged, so bin/pipelined reports ok=0.
-struct gridshape_2
-{
-    int r, c;
-};
-// because i designed two ways to create a grid, i need a simple struct to hold the shape outside of the way the shape is made
-// so for example if i do a perfect square portion, r = c
-// but if i choose to keep all processes, maybe r != c (example with prime number processes like 7 it'll be just column blocks)
-
-gridshape_2 use_all_processes_2(int p)
-{
-    int r = 1;
-
-    for (int i = static_cast<int>(std::sqrt(static_cast<double>(p))); i >= 1; --i)
-    {
-        if (p % i == 0)
-        {
-            r = i;
-            break;
-        }
-    }
-    return {r, p / r};
-}
-
-gridshape_2 make_square_2(int p)
-{
-    int q = static_cast<int>(std::sqrt(static_cast<double>(p)));
-    while ((q + 1) * (q + 1) <= p)
-    {
-        ++q;
-    }
-    while (q * q > p)
-    {
-        --q;
-    }
-    return {q, q};
-};
 
 // std::vector<int>
 std::vector<int> split_points_2(int n, int parts)
@@ -75,14 +40,6 @@ std::vector<int> split_points_2(int n, int parts)
     return s;
 };
 
-int owner_2(const std::vector<int> &s, int k)
-{
-    int b = 0;
-    while (k >= s[b + 1])
-        ++b;
-    return b;
-}
-
 void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 {
     int wrank, wp;
@@ -91,8 +48,7 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // getting the world process rank and world size
     // the number of processors to use might change later, so we need to get the world view first
 
-    gridshape_2 m = use_all_processes_2(wp);
-    // gridshape m = make_square_2(wp);
+    gridshape m = get_gridshape(wp);
 
     // if (wrank == 0)
     // {
@@ -254,9 +210,9 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 
     for (int k = 0; k < n; ++k)
     {
-        const int kr = owner_2(rs, k);
-        const int kc = owner_2(cs, k);
-        // just like in the broadcast, the ranks need to know if they have the kth row column in their block or not
+        const int kr = get_owner(rs, k);
+        const int kc = get_owner(cs, k);
+        // // just like in the broadcast, the ranks need to know if they have the kth row column in their block or not
 
         MPI_Request reqs[4] = {MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL, MPI_REQUEST_NULL};
         // since the rank is going to send a nonblocking send later, I store the 4 requests in this array
@@ -327,7 +283,7 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
         the end cases are already handled
         if the rank is at the end of a row or col, or at the begining, then some dest or source will just be MPI_PROC_NULL so it will not crash when it doesnt have a neighbor
         */
-
+        int flag;
         for (int i = 0; i < bh; ++i)
         {
             // this is for updating the ranks own block, it's the same process as the broaddcast, since the difference beytween them is just the way the data for the kth node is sent throughout each section.
@@ -340,6 +296,11 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
             for (int j = 0; j < bw; ++j)
             {
                 li[j] = std::min(li[j], dik + rowk[j]);
+            }
+
+            if (i % 64 == 0)
+            {
+                MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
             }
         }
         // this entire loop stays the same as the broadcast
