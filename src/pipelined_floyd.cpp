@@ -437,27 +437,27 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     //     // but if the next process holding k is not ready it might cause corrupted data being sent over
     //     // this is just a sync method attached to the mpi_sendI
     // }
-    // MPI_Gatherv(loc.data(), bh * bw, MPI_INT, packed.data(), counts.data(), displs.data(), MPI_INT, 0, partition);
-    // /*
-    // after all the processes calculated their blocks looping through k
-    // all the local loc std::vector needs to be put back together into the same packed std::vector as before
-    // so, it's basically the inverse operation of the scatter done earlier
-    // */
+    MPI_Gatherv(loc.data(), bh * bw, MPI_INT, packed.data(), counts.data(), displs.data(), MPI_INT, 0, partition);
+    /*
+    after all the processes calculated their blocks looping through k
+    all the local loc std::vector needs to be put back together into the same packed std::vector as before
+    so, it's basically the inverse operation of the scatter done earlier
+    */
 
-    // if (partition_rank == 0)
-    // {
-    //     for (int q = 0; q < partition_size; ++q)
-    //     {
-    //         const int qi = q / c, qj = q % c;
-    //         const int h = rs[qi + 1] - rs[qi], w = cs[qj + 1] - cs[qj];
-    //         for (int i = 0; i < h; ++i)
-    //         {
-    //             std::copy_n(packed.begin() + displs[q] + static_cast<std::size_t>(i) * w, w, d.begin() + static_cast<std::size_t>(rs[qi] + i) * n + cs[qj]);
-    //         }
-    //     }
-    // }
-    // // this is again the inverse of the rank == 0 if statement from earlier
-    // // it basically takes the elements of packed, and puts back the values corresponding to the correct mapping in the original std::vector
+    if (partition_rank == 0)
+    {
+        for (int q = 0; q < partition_size; ++q)
+        {
+            const int qi = q / c, qj = q % c;
+            const int h = rs[qi + 1] - rs[qi], w = cs[qj + 1] - cs[qj];
+            for (int i = 0; i < h; ++i)
+            {
+                std::copy_n(packed.begin() + displs[q] + static_cast<std::size_t>(i) * w, w, d.begin() + static_cast<std::size_t>(rs[qi] + i) * n + cs[qj]);
+            }
+        }
+    }
+    // this is again the inverse of the rank == 0 if statement from earlier
+    // it basically takes the elements of packed, and puts back the values corresponding to the correct mapping in the original std::vector
 
     MPI_Comm_free(&rowc);
     MPI_Comm_free(&colc);
