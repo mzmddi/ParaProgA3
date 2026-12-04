@@ -46,7 +46,8 @@ sbatch_common() {
     echo "--parsable"
     echo "--chdir=$SRC"
     echo "--output=$LOGS/%x_%j.out"
-    echo "--export=ALL,PROJECT=$PROJECT,SRC=$SRC,MODULES=${MODULES:-},PS=$PS,TEST_N=$TEST_N,ARCH=$ARCH,MPIRUN_EXTRA=${MPIRUN_EXTRA:-},NS=${NS:-},REPS=${REPS:-},VERSIONS=${VERSIONS:-broadcast pipelined},BUILD=${BUILD:-make}"
+    # echo "--export=ALL,PROJECT=$PROJECT,SRC=$SRC,MODULES=${MODULES:-},PS=$PS,TEST_N=$TEST_N,ARCH=$ARCH,MPIRUN_EXTRA=${MPIRUN_EXTRA:-},NS=${NS:-},REPS=${REPS:-},VERSIONS=${VERSIONS:-broadcast pipelined},BUILD=${BUILD:-make}"
+    echo "--export=ALL,PROJECT=$PROJECT,SRC=$SRC,MODULES=${MODULES:-},PS=$PS,TEST_N=$TEST_N,ARCH=$ARCH,MPIRUN_EXTRA=${MPIRUN_EXTRA:-},NS=${NS:-},REPS=${REPS:-},VERSIONS=${VERSIONS:-pipelined},BUILD=${BUILD:-make}"
     [ -n "${PARTITION:-}" ] && echo "--partition=$PARTITION"
     [ -n "${ACCOUNT:-}" ] && echo "--account=$ACCOUNT"
     return 0
@@ -89,7 +90,8 @@ cmd_submit() {
     printf 'BUILD_JOB=%s\nMPI_JOB=%s\nSUBMITTED=%s\n' "$build" "$mpi" "$stamp" > "$JOBS_FILE"
     {
         echo "# test submission $stamp"
-        echo "PROJECT=$PROJECT"; echo "NODES=$NODES"; echo "PS=\"$PS\""; echo "TEST_N=$TEST_N"; echo "VERSIONS=\"${VERSIONS:-broadcast pipelined}\""; echo "BUILD=${BUILD:-make}"
+        # echo "PROJECT=$PROJECT"; echo "NODES=$NODES"; echo "PS=\"$PS\""; echo "TEST_N=$TEST_N"; echo "VERSIONS=\"${VERSIONS:-broadcast pipelined}\""; echo "BUILD=${BUILD:-make}"
+        echo "PROJECT=$PROJECT"; echo "NODES=$NODES"; echo "PS=\"$PS\""; echo "TEST_N=$TEST_N"; echo "VERSIONS=\"${VERSIONS:-pipelined}\""; echo "BUILD=${BUILD:-make}"
         echo "MODULES=\"${MODULES:-}\""; echo "PARTITION=${PARTITION:-}"; echo "ACCOUNT=${ACCOUNT:-}"
         echo "BUILD_JOB=$build"; echo "MPI_JOB=$mpi"
     } > "$INPUT/config_$stamp.env"
