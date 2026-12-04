@@ -298,10 +298,10 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
                 li[j] = std::min(li[j], dik + rowk[j]);
             }
 
-            if (i % 64 == 0)
-            {
-                MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
-            }
+            // if (i % 64 == 0)
+            // {
+            //     MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
+            // }
             // without it, and then with it to compare
         }
         // this entire loop stays the same as the broadcast

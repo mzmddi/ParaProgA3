@@ -31,13 +31,14 @@ MPIRUN="mpirun --hostfile $HOSTFILE --map-by ppr:1:node ${MPIRUN_EXTRA:-}"
 REPS=${REPS:-3}
 # NS=${NS:-"256 512 1024 2048 4096"}
 # PS=${PS:-"1 2 4 6 8 12 16"}
-NS=${NS:-"1024"}
+NS=${NS:-"4096"}
 PS=${PS:-"8 12 16"}
-VERSIONS=${VERSIONS:-"broadcast pipelined"}
+# VERSIONS=${VERSIONS:-"broadcast pipelined"}
+VERSIONS=${VERSIONS:-"pipelined"}
 PS_RUN=""
 for P in $PS; do [ "$P" -le "$SLURM_JOB_NUM_NODES" ] && PS_RUN="$PS_RUN $P"; done
 
-./bin/sequential --n 1 --header | head -1 > "$CSV"
+# ./bin/sequential --n 1 --header | head -1 > "$CSV"
 $MPIRUN -np "${PS_RUN##* }" ./bin/broadcast --n 16 --show-mapping >/dev/null
 for rep in $(seq 1 "$REPS"); do
     seed=$((100 + rep))
