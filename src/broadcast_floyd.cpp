@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-// #include <iostream>
 
 // Requirement 1: parallel Floyd with one-to-all broadcasts
 // (Section 10.4.2, 2-D block mapping, Algorithm 10.4, Figures 10.7 and 10.8).
@@ -24,22 +23,6 @@
 //     used? (What is d[k][k]?)
 //   * Collection: how does rank 0 put the blocks back in the right place?
 // The stub leaves d unchanged, so bin/broadcast reports ok=0.
-
-// std::vector<int>
-std::vector<int> split_points_1(int n, int parts)
-{
-    /*
-    Helper function => get the sizes for each block, cause n might not be able to cleanly divide by r or c
-    so not all blocks might have the same exact numbers of rows and columns, they might have 1 more if theres leftovers in the division
-    */
-    std::vector<int> s(parts + 1);
-
-    const int q = n / parts;
-    const int rem = n % parts;
-    for (int b = 0; b <= parts; ++b)
-        s[b] = b * q + std::min(b, rem);
-    return s;
-};
 
 void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 {
@@ -80,8 +63,8 @@ void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // like bi, bj = 0 means its block (0,0) of the block
     // its based on your rank in the partition space
 
-    const std::vector<int> rs = split_points_1(n, r);
-    const std::vector<int> cs = split_points_1(n, c);
+    const std::vector<int> rs = split_points(n, r);
+    const std::vector<int> cs = split_points(n, c);
     // giving the total size of one dimension (its square so its for both dimensions) of the matrix, and either r or c
     // to calculate where the bounderies are
     // rs and cs are basically how much of the row/col is in each partition block
@@ -212,7 +195,9 @@ void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
             std::copy_n(loc.begin() + static_cast<std::size_t>(k - rs[bi]) * bw, bw, rowk.begin());
             // copy the kth row of your block into the rowk that your gonna send to others
         }
+
         MPI_Bcast(rowk.data(), bw, MPI_INT, kr, colc);
+
         // either you have the kth row and u send it to everyone, or you receive it from another process
         // this is only in the colc communicator
 
@@ -223,7 +208,9 @@ void broadcast_floyd(std::vector<int> &d, int n, MPI_Comm comm)
                 colk[i] = loc[static_cast<std::size_t>(i) * bw + (k - cs[bj])];
             }
         }
+
         MPI_Bcast(colk.data(), bh, MPI_INT, kc, rowc);
+
         // basically same exact thing as last time but this time its for the kth column, check if you have it, if you do you copy into the buffer and send it,
         // if you dont have it, you expect to receive it from the rank that has it through your communicator world
 

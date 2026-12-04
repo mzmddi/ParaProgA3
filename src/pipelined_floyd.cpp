@@ -1,6 +1,5 @@
 #include "floyd.hpp"
 #include "common.hpp"
-// #include <iostream>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -24,22 +23,6 @@
 //     k + 1? (Tags, or MPI's non-overtaking rule.)
 // The stub leaves d unchanged, so bin/pipelined reports ok=0.
 
-// std::vector<int>
-std::vector<int> split_points_2(int n, int parts)
-{
-    /*
-    Helper function => get the sizes for each block, cause n might not be able to cleanly divide by r or c
-    so not all blocks might have the same exact numbers of rows and columns, they might have 1 more if theres leftovers in the division
-    */
-    std::vector<int> s(parts + 1);
-
-    const int q = n / parts;
-    const int rem = n % parts;
-    for (int b = 0; b <= parts; ++b)
-        s[b] = b * q + std::min(b, rem);
-    return s;
-};
-
 void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
 {
     int wrank, wp;
@@ -49,11 +32,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // the number of processors to use might change later, so we need to get the world view first
 
     gridshape m = get_gridshape(wp);
-
-    // if (wrank == 0)
-    // {
-    //     std::cout << m.r << " x " << m.c << std::endl;
-    // }
 
     const int r = m.r;
     const int c = m.c;
@@ -79,8 +57,8 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
     // like bi, bj = 0 means its block (0,0) of the block
     // its based on your rank in the partition space
 
-    const std::vector<int> rs = split_points_2(n, r);
-    const std::vector<int> cs = split_points_2(n, c);
+    const std::vector<int> rs = split_points(n, r);
+    const std::vector<int> cs = split_points(n, c);
     // giving the total size of one dimension (its square so its for both dimensions) of the matrix, and either r or c
     // to calculate where the bounderies are
     // rs and cs are basically how much of the row/col is in each partition block
@@ -265,7 +243,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
         {
             // if the rank has a column lower than the kth col so its on the left of the kth col
             // it will receive the kth col data from the right
-
             MPI_Recv(colk.data(), bh, MPI_INT, right, tag, rowc, MPI_STATUS_IGNORE);
             MPI_Isend(colk.data(), bh, MPI_INT, left, tag, rowc, &reqs[2]);
             // and it will send it to the left
@@ -283,7 +260,7 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
         the end cases are already handled
         if the rank is at the end of a row or col, or at the begining, then some dest or source will just be MPI_PROC_NULL so it will not crash when it doesnt have a neighbor
         */
-        int flag;
+
         for (int i = 0; i < bh; ++i)
         {
             // this is for updating the ranks own block, it's the same process as the broaddcast, since the difference beytween them is just the way the data for the kth node is sent throughout each section.
@@ -297,12 +274,6 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
             {
                 li[j] = std::min(li[j], dik + rowk[j]);
             }
-
-            if (i % 128 == 0)
-            {
-                MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
-            }
-            // without it, and then with it to compare
         }
         // this entire loop stays the same as the broadcast
 

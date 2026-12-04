@@ -199,3 +199,13 @@ gridshape get_gridshape(int p)
     }
     return {r, p / r};
 }
+std::vector<int> split_points(int n, int parts)
+{
+    std::vector<int> s(parts + 1);
+
+    const int q = n / parts;
+    const int rem = n % parts;
+    for (int b = 0; b <= parts; ++b)
+        s[b] = b * q + std::min(b, rem);
+    return s;
+};

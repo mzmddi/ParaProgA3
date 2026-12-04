@@ -55,3 +55,5 @@ struct gridshape
 gridshape get_gridshape(int p);
 
 int get_owner(const std::vector<int> &s, int k);
+
+std::vector<int> split_points(int n, int parts);
