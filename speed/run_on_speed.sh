@@ -34,7 +34,8 @@ REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$REPO/speed/env.sh"
 JOBS_FILE=$WORK/jobs.env
 NODES=${NODES:-16}
-PS=${PS:-"1 2 4 6 8 12 16"}
+# PS=${PS:-"1 2 4 6 8 12 16"}
+PS=${PS:-"8 12 16"}
 TEST_N=${TEST_N:-500}
 WAIT_TIMEOUT=${WAIT_TIMEOUT:-21600}
 
