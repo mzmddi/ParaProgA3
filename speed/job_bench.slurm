@@ -29,8 +29,10 @@ qs_hostfile "$HOSTFILE"
 MPIRUN="mpirun --hostfile $HOSTFILE --map-by ppr:1:node ${MPIRUN_EXTRA:-}"
 
 REPS=${REPS:-3}
-NS=${NS:-"256 512 1024 2048 4096"}
-PS=${PS:-"1 2 4 6 8 12 16"}
+# NS=${NS:-"256 512 1024 2048 4096"}
+# PS=${PS:-"1 2 4 6 8 12 16"}
+NS=${NS:-"1024"}
+PS=${PS:-"8 12 16"}
 VERSIONS=${VERSIONS:-"broadcast pipelined"}
 PS_RUN=""
 for P in $PS; do [ "$P" -le "$SLURM_JOB_NUM_NODES" ] && PS_RUN="$PS_RUN $P"; done
