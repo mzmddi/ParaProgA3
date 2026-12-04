@@ -306,7 +306,7 @@ void pipelined_floyd(std::vector<int> &d, int n, MPI_Comm comm)
         int flag;
         for (int i = 0; i < bh; ++i)
         {
-            if (i % 128 == 0)
+            if (i % 256 == 0)
             {
                 MPI_Testall(4, reqs, &flag, MPI_STATUSES_IGNORE);
                 MPI_Testall(4, nreqs, &flag, MPI_STATUSES_IGNORE);
